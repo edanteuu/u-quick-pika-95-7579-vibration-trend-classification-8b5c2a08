@@ -5,7 +5,7 @@ def f(t,y):
  if n<15 or t[-1]-t[0]<14:return'insufficient_data',None
  q=n//15;B=[m(y[i:i+q])for i in range(0,n,q)];b=m(B[:3]);e=m(B[-3:])/b
  k=len(B)-1;c=next((i for i in range(k)if B[i]>b*1.084<B[i+1]),k);r=max(B[c:])/b
- X=lambda L:next((i for i in range(max(c*q-q,1),n)if y[i]>L<m(y[i:i+5])),n-1)
+ X=lambda L:next((i for i in range(max((c-1)*q,1),n)if y[i]>L<m(y[i:i+5])),n-1)
  T=lambda i:(t[i-1]+t[i])/2
  p=max(y[-6:]);i=X((b*p)**.5)
  if p>b*1.175 and 1<n-i<7 and t[-1]-T(i)<7:return'insufficient_data',None
