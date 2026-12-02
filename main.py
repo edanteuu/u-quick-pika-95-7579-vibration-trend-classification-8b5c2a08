@@ -1,18 +1,19 @@
-import json,os,math
+import json,os
 from statistics import median as m
 def f(t,y):
- t,y=zip(*([(p,q)for p,q in zip(t,y)if q>-.75]or zip(t,y)));n=len(t)
+ t,y=zip(*([x for x in zip(t,y)if x[1]>.178]or zip(t,y)));n=len(t)
  if n<15 or t[-1]-t[0]<14:return'insufficient_data',None
- B=[m(y[k*n//15:(k+1)*n//15])for k in range(15)];b=m(B[:3]);e=m(B[-3:])-b
- p=max(y[-6:]);z=b+.5*(p-b);R=[i for i in range(n)if y[i]>z and t[i]>t[-1]-9]
- if R and 1<len(R)<6 and y[-1]>z and t[-1]-(t[R[0]-1]+t[R[0]])/2<7 and p-b>.07:return'insufficient_data',None
- c=next((i for i in range(14)if B[i]>b+.07/2<B[i+1]),14);r=max(B[c:])-b
- if r<=.07:return'no_change',None
- X=lambda L:next((t[i]for i in range(max(c-1,0)*n//15,n)if y[i]>L<m(y[i:i+5])),t[-1])
- if e<.6*r:return'spike_recovery',X(b+r/2)
- u=X(b+e/4);w=X(b+e/2)
- if w-u>=4:return'sustained_rise',max(2*u-w,t[0])
- return'step_stable',w
+ q=n//15;B=[m(y[i:i+q])for i in range(0,n,q)];b=m(B[:3]);e=m(B[-3:])/b
+ c=next((i for i in range(len(B)-1)if B[i]>b*1.084<B[i+1]),len(B)-1);r=max(B[c:])/b
+ X=lambda L:next((i for i in range(max(c-1,0)*q or 1,n)if y[i]>L<m(y[i:i+5])),n-1)
+ T=lambda i:(t[i-1]+t[i])/2
+ p=max(y[-6:]);i=X((b*p)**.5)
+ if p>b*1.175 and 1<n-i<7 and t[-1]-T(i)<7:return'insufficient_data',None
+ if r<=1.175:return'no_change',None
+ u=T(X(b*e**.25));w=T(X(b*e**.5))
+ if e<r**.6:return'spike_recovery',T(X(b*r**.5))
+ if w-u<4:return'step_stable',w
+ return'sustained_rise',max(2*u-w,t[0])
 for F in os.listdir('/input'):
- d=json.load(open('/input/'+F));l,o=f(d['timestamps'],[*map(math.log10,d['values'])])
+ d=json.load(open('/input/'+F));l,o=f(d['timestamps'],d['values'])
  json.dump({'label':l,'onset_time':o},open('/output/'+F[:-2]+'out','w'))
